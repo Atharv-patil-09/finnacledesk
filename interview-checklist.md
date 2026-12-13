@@ -36,10 +36,19 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.(module 1) :FinnacleDesk has a chat page, server, handler and Gemini client. Each part does a different job, so the      project is easy to understand and manage.
+In Module 3a, I worked on the MCP server architecture. The desk connects to the MCP server through mcp_runtime.py, which passes the employee's identity through request metadata. I implemented get_my_expense_claims in finnacle_mcp_server/server.py to securely retrieve only that employee's expense claims.
+
 2.In Module 2, I implemented RAG to retrieve relevant rules from the Finance handbook before Gemini generates an answer. The found_rule_ids() function ensures that only rule IDs returned by the search are shown as citations. For example, the made-up rule FIN-099 is rejected.
-3.
+
+3.In Module 3a, I built the get_my_expense_claims tool in finnacle_mcp_server/server.py. The tool accepts no inputs from the AI model and identifies the employee using getattr(ctx.request_context.meta, "asker_id", None). This ensures an employee can access only their own expense claims, never another employee's data.
+
+
 4.(module 1):If Gemini fails, the application tries again up to 3 times. If it still fails, it shows a friendly error message.
+
 5.(module 1):The user's question and system instructions go to Gemini. The project uses sample employee data. The API key is safely stored in .env.
+In Module 3a, the expense claims are synthetic data stored in data/expense_claims.csv. The employee's identity is passed separately through system-provided _meta, not taken from the user's message or AI-generated arguments. This prevents the model from choosing another employee's identity when retrieving claims.
+
 6.In Module 2, I used vector similarity search with cosine distance to retrieve the top 5 relevant handbook passages. I also used a Python set in found_rule_ids() to check whether a rule ID exists in the retrieved passages and prevent duplicate citations.
+
 7.(module 1):My first successful answer used 84 tokens and took about 2 seconds. Gemini gives the actual token count.
 8.(module 1):I connected Gemini to FinnacleDesk in gemini_client.py. I added retries, token counting and error handling. I used Kiro to build and test the project.
