@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -34,6 +36,11 @@ class SearchHandbookInput(BaseModel):
     question: str = Field(min_length=1, max_length=500)
 
 
+class GetMyExpenseClaimsInput(BaseModel):
+    """The checked input of get_my_expense_claims. No fields: the tool takes no arguments."""
+    pass
+
+
 @mcp.tool()
 def search_handbook(
     question: Annotated[str, Field(min_length=1, max_length=500,
@@ -52,3 +59,43 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the calling employee's expense claims.
+
+    This tool takes no input. It returns a JSON list of the calling employee's expense claims,
+    sorted newest first by expense date. Each claim is a JSON object with these fields:
+    - claim_id: the claim's unique ID (for example "EXP-0033")
+    - employee_id: the employee who submitted the claim
+    - expense_date: when the expense occurred, as YYYY-MM-DD
+    - vendor: where the money was spent
+    - category: expense type (meal, local_conveyance, client_entertainment, etc.)
+    - amount: cost in rupees (number)
+    - status: approved or pending
+    - decided_by: who approved it, or empty if pending
+    - submitted_on: when the claim was submitted, as YYYY-MM-DD
+    """
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    if asker_id is None:
+        raise ValueError("No asker ID in request meta. The tool requires an authenticated employee.")
+
+    # Read the CSV and filter for this employee's claims
+    csv_path = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    claims = []
+    with open(csv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["employee_id"] == asker_id:
+                # Convert amount to number
+                claim = dict(row)
+                claim["amount"] = int(row["amount"])
+                claims.append(claim)
+
+    # Sort by expense_date descending (newest first)
+    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+
+    logger.info("get_my_expense_claims called by %s, returned %d claims", asker_id, len(claims))
+    return json.dumps(claims, ensure_ascii=False)
+
