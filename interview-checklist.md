@@ -44,6 +44,7 @@ In Module 3a, I worked on the MCP server architecture. The desk connects to the 
 3.In Module 3a, I built the get_my_expense_claims tool in finnacle_mcp_server/server.py. The tool accepts no inputs from the AI model and identifies the employee using getattr(ctx.request_context.meta, "asker_id", None). This ensures an employee can access only their own expense claims, never another employee's data.
 n Module 3b"The agent must not reveal another employee's expense claims. I implemented guard.refusal_for() to detect employee IDs in the user's message. If the message contains another employee's ID, the request is refused before any AI or tool call. I also enforce a maximum of four AI calls per message."
 "In Module 4, I implemented decide_claim() in Python to enforce three rules: FIN-001 (meal limit), FIN-003 (30-day deadline), and FIN-008 (duplicate detection). Invalid claims are refused, unclear claims go to manager review, and only claims passing all checks are automatically approved."
+In module 5,"The AI cannot directly approve or reject an expense claim. Only the manager can make the final decision. I enforced this using cryptographically signed approval links, signature verification and expiry checks. This ensures that only valid and authorized links can record a decision."
 
 
 4.(module 1):If Gemini fails, the application tries again up to 3 times. If it still fails, it shows a friendly error message.
@@ -54,6 +55,7 @@ In Module 3a, the expense claims are synthetic data stored in data/expense_claim
 6.In Module 2, I used vector similarity search with cosine distance to retrieve the top 5 relevant handbook passages. I also used a Python set in found_rule_ids() to check whether a rule ID exists in the retrieved passages and prevent duplicate citations.
 "In Module 3b, I used LangGraph's StateGraph to manage the agent workflow. The state dictionary maintains the conversation, AI-call counter, tool results, execution steps and final reply. Conditional routing checks the AI-call counter and decides whether to execute a tool or stop. This makes the agent workflow controlled and predictable."
 "In Module 4, I used a Python set of normalized (vendor, date) pairs to detect duplicate claims efficiently. Set lookup takes average O(1) time."
+In module 5,"I used HMAC-SHA256 to generate secure signatures, regex to validate token structure, and hmac.compare_digest() for timing-safe signature comparison. I also used an atomic SQL UPDATE to ensure that only the first manager decision is recorded."
 
 7.(module 1):My first successful answer used 84 tokens and took about 2 seconds. Gemini gives the actual token count.
 "In Module 3b, one answer can involve multiple AI calls, especially when a tool is required. I track token usage across AI calls, and the model calls are traced through LangSmith. A tool-based answer typically requires two AI calls, while a direct answer requires fewer. The exact cost and latency depend on token usage and API response time."
@@ -62,4 +64,5 @@ In Module 3a, the expense claims are synthetic data stored in data/expense_claim
 8.(module 1):I connected Gemini to FinnacleDesk in gemini_client.py. I added retries, token counting and error handling. I used Kiro to build and test the project.
 "I completed Module 3b by implementing the guard and the LangGraph agent. I built employee-ID validation, refusal before AI calls, model and tool execution nodes, and conditional routing with a four-call limit. I followed the G.U.I.D.E workflow, verified the implementation with 12 passing tests and manual checks, and committed and pushed the work using Git."
 In Module 4, I implemented the claim decision engine using three financial rules, date validation, and set-based duplicate detection. I ran 11 module tests, 43 total tests and 8 system checks, then committed the implementation to GitHub."
+"In Module 5, I implemented the manager approval workflow in links.py using four functions: sign(), make_token(), check_token() and record_decision(). I used Kiro to implement the requirements, tested approval and rejection links, verified that repeated clicks did not change the decision, and committed the completed work to Git."
 
