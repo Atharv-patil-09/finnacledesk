@@ -38,8 +38,10 @@ For each question, write two or three sentences in your own words, with one real
 1.(module 1) :FinnacleDesk has a chat page, server, handler and Gemini client. Each part does a different job, so the      project is easy to understand and manage.
 In Module 3a, I worked on the MCP server architecture. The desk connects to the MCP server through mcp_runtime.py, which passes the employee's identity through request metadata. I implemented get_my_expense_claims in finnacle_mcp_server/server.py to securely retrieve only that employee's expense claims.
 "In Module 3b, I implemented an agent using LangGraph's StateGraph. It has two main nodes: model_step and tool_step. The model can request a tool, the agent executes it, and the result goes back to the model. Conditional routing controls this loop and stops it after a maximum of four AI calls."
+"In Module 6, I added an evaluation layer that runs predefined scenarios to check whether the AI agent behaves as expected. These evaluations run automatically through GitHub Actions CI."
 
 2.In Module 2, I implemented RAG to retrieve relevant rules from the Finance handbook before Gemini generates an answer. The found_rule_ids() function ensures that only rule IDs returned by the search are shown as citations. For example, the made-up rule FIN-099 is rejected.
+module 6,"I created evaluation scenarios to test normal receipt processing and prompt-injection handling. All 14 evaluation cases passed, with a reported hallucination rate of 0%."
 
 3.In Module 3a, I built the get_my_expense_claims tool in finnacle_mcp_server/server.py. The tool accepts no inputs from the AI model and identifies the employee using getattr(ctx.request_context.meta, "asker_id", None). This ensures an employee can access only their own expense claims, never another employee's data.
 n Module 3b"The agent must not reveal another employee's expense claims. I implemented guard.refusal_for() to detect employee IDs in the user's message. If the message contains another employee's ID, the request is refused before any AI or tool call. I also enforce a maximum of four AI calls per message."
@@ -60,9 +62,11 @@ In module 5,"I used HMAC-SHA256 to generate secure signatures, regex to validate
 7.(module 1):My first successful answer used 84 tokens and took about 2 seconds. Gemini gives the actual token count.
 "In Module 3b, one answer can involve multiple AI calls, especially when a tool is required. I track token usage across AI calls, and the model calls are traced through LangSmith. A tool-based answer typically requires two AI calls, while a direct answer requires fewer. The exact cost and latency depend on token usage and API response time."
 "In Module 4, the claim decision is made using Python without an additional AI call. This avoids extra API cost and model-response latency during financial decision-making."
+module 6,"My evaluation report showed a cost of $0.0090 and median latency of 3.73 seconds. I used replay mode, which uses prerecorded responses instead of making live Gemini API calls during evaluations."
 
 8.(module 1):I connected Gemini to FinnacleDesk in gemini_client.py. I added retries, token counting and error handling. I used Kiro to build and test the project.
 "I completed Module 3b by implementing the guard and the LangGraph agent. I built employee-ID validation, refusal before AI calls, model and tool execution nodes, and conditional routing with a four-call limit. I followed the G.U.I.D.E workflow, verified the implementation with 12 passing tests and manual checks, and committed and pushed the work using Git."
 In Module 4, I implemented the claim decision engine using three financial rules, date validation, and set-based duplicate detection. I ran 11 module tests, 43 total tests and 8 system checks, then committed the implementation to GitHub."
 "In Module 5, I implemented the manager approval workflow in links.py using four functions: sign(), make_token(), check_token() and record_decision(). I used Kiro to implement the requirements, tested approval and rejection links, verified that repeated clicks did not change the decision, and committed the completed work to Git."
+"In Module 6, I added two evaluation scenarios, integrated evaluations into GitHub Actions CI, and verified that the workflow passed. This helps catch regressions automatically whenever code is pushed."
 
